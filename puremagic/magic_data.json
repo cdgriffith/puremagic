@@ -2384,6 +2384,7 @@
     ["504453", 0, ".hdf", "", "Amiga Harddisk image (Professional Filesystem 3)"],
     ["534653", 0, ".hdf", "", "Amiga Harddisk image (Smart File System)"],
     ["d0cf11e0a1b11ae1", 0, ".msg", "application/vnd.ms-outlook", "Outlook 97-2003 Item File"],
-    ["497f1635", 0, ".upd", "", "Sonos Speaker Firmware Update"]
+    ["497f1635", 0, ".upd", "", "Sonos Speaker Firmware Update"],
+    ["621DA74D", 0, ".rcb", "", "Sonos Root Certificate Bundle"]
   ]
 }
