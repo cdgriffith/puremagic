@@ -357,7 +357,7 @@ def magic_file(filename: os.PathLike | str) -> list[PureMagicWithConfidence]:
     return info
 
 
-def magic_string(string, filename: os.PathLike | str | None = None) -> list[PureMagicWithConfidence]:
+def magic_string(string: str | bytes, filename: os.PathLike | str | None = None) -> list[PureMagicWithConfidence]:
     """
     Returns tuple of (num_of_matches, array_of_matches)
     arranged by highest confidence match first
@@ -367,6 +367,8 @@ def magic_string(string, filename: os.PathLike | str | None = None) -> list[Pure
     :param filename: original filename
     :return: list of possible matches, highest confidence first
     """
+    if isinstance(string, str):
+        string = string.encode("utf-8")
     if not string:
         raise PureValueError("Input was empty")
     head, foot = string_details(string)
