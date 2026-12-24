@@ -55,4 +55,4 @@ those as "fixed on develop, waiting for release", not as needing work.
 - Actions are pinned to SHAs. PyPI uses Trusted Publishing, and the publish and guard workflows
   have `permissions: {}`.
 - ty is 1.4.0 (stable) and runs in CI and pre-commit.
-- Fork PR approval policy: not verified yet. Check it once and record it here.
+- Fork PR approval policy: `all_external_contributors`, the strictest level (verified 2026-12-23).
