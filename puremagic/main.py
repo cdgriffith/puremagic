@@ -39,7 +39,7 @@ if os.getenv("PUREMAGIC_DEEPSCAN") != "0":
     )
 
 __author__ = "Chris Griffith"
-__version__ = "2.3.0"
+__version__ = "2.3.1"
 __all__ = [
     "PureError",
     "PureMagic",
