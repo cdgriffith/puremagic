@@ -467,6 +467,20 @@ def test_json_scanner_array():
         json_file.unlink()
 
 
+def test_json_scanner_utf8_bom():
+    """json_scanner: JSON files saved with a UTF-8 byte order mark."""
+    for content in (b'\xef\xbb\xbf{"a": 1}\n', b"\xef\xbb\xbf[1, 2, 3]\n"):
+        json_file = SYSTEM_DIR / "test_bom.json"
+        json_file.write_bytes(content)
+        try:
+            result = puremagic.magic_file(json_file)
+            assert result[0].extension == ".json"
+            assert result[0].mime_type == "application/json"
+            assert result[0].confidence == 1.0
+        finally:
+            json_file.unlink()
+
+
 def test_json_scanner_malformed():
     """json_scanner lines 17-18: passes structural check but fails json.load()."""
     json_file = SYSTEM_DIR / "test_bad.json"

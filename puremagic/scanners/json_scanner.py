@@ -4,12 +4,13 @@ import os
 from puremagic.scanners.helpers import Match
 
 match_bytes = b"{"
+utf8_bom = b"\xef\xbb\xbf"
 
 
 def main(file_path: os.PathLike | str, head: bytes, foot: bytes) -> Match | None:
-    if not (head.strip().startswith(b"{") and foot.strip().endswith(b"}")) and not (
-        head.strip().startswith(b"[") and foot.strip().endswith(b"]")
-    ):
+    head = head.removeprefix(utf8_bom).strip()
+    foot = foot.strip()
+    if not (head.startswith(b"{") and foot.endswith(b"}")) and not (head.startswith(b"[") and foot.endswith(b"]")):
         return None
     try:
         with open(file_path, "rb") as file:

@@ -7,6 +7,7 @@ Unreleased
 - Adding a `maintainer-check` Claude Code skill for triaging new PRs, issues and comments, security reviewing outside PRs before their CI runs, and planning releases
 - Changing the tests workflow to a read-only token, no persisted checkout credentials, and cancelling superseded runs
 - Changing ty to 1.4.0
+- Fixing JSON files saved with a UTF-8 byte order mark are identified as `.json` instead of plain text
 
 Version 2.3.0
 -------------
