@@ -376,3 +376,14 @@ def test_html_xls_msg():
     """Mime Detection correctly identifies HTML File with .xls extension and capitalized <HTML tag"""
     mime = puremagic.from_file(os.path.join(OFFICE_DIR, "test_html.xls"), mime=True)
     assert mime == "text/html"
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["%PDF-1.7\n", '<?xml version="1.0"?><root>café</root>', "#!/usr/bin/env python\nprint('hello')\n"],
+)
+def test_magic_string_text_matches_bytes(text):
+    matches = puremagic.magic_string(text)
+    assert matches
+    assert matches == puremagic.magic_string(text.encode("utf-8"))
+    assert matches[0].extension == puremagic.from_string(text)
