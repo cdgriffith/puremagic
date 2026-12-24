@@ -39,7 +39,7 @@ if os.getenv("PUREMAGIC_DEEPSCAN") != "0":
     )
 
 __author__ = "Chris Griffith"
-__version__ = "2.3.0"
+__version__ = "2.3.1"
 __all__ = [
     "PureError",
     "PureMagic",
@@ -357,7 +357,7 @@ def magic_file(filename: os.PathLike | str) -> list[PureMagicWithConfidence]:
     return info
 
 
-def magic_string(string, filename: os.PathLike | str | None = None) -> list[PureMagicWithConfidence]:
+def magic_string(string: str | bytes, filename: os.PathLike | str | None = None) -> list[PureMagicWithConfidence]:
     """
     Returns tuple of (num_of_matches, array_of_matches)
     arranged by highest confidence match first
@@ -367,6 +367,8 @@ def magic_string(string, filename: os.PathLike | str | None = None) -> list[Pure
     :param filename: original filename
     :return: list of possible matches, highest confidence first
     """
+    if isinstance(string, str):
+        string = string.encode("utf-8")
     if not string:
         raise PureValueError("Input was empty")
     head, foot = string_details(string)
@@ -728,34 +730,29 @@ def command_line_entry(*args):
             print(f"File '{fn}' does not exist!")
             continue
         if fn.is_dir():
-            for file in fn.iterdir():
-                if not file.is_file():
-                    continue
-                try:
-                    print(f"'{file}' : {from_file(file, args.mime)}")
-                except (PureError, PureValueError):
-                    print(f"'{file}' : could not be Identified")
-                    continue
+            files = (file for file in fn.iterdir() if file.is_file())
         else:
+            files = (fn,)
+        for file in files:
             try:
-                print(f"'{fn}' : {from_file(fn, args.mime)}")
+                print(f"'{file}' : {from_file(file, args.mime)}")
             except (PureError, PureValueError):
-                print(f"'{fn}' : could not be Identified")
+                print(f"'{file}' : could not be Identified")
                 continue
-        if args.verbose:
-            matches = magic_file(fn)
-            print(f"Total Possible Matches: {len(matches)}")
-            for i, result in enumerate(matches):
-                if i == 0:
-                    print("\n\tDeepscan Match" if result.confidence == 1.0 else "\n\tBest Match")
-                else:
-                    print(f"\tAlternative Match #{i}")
-                print(f"\tName: {result.name}")
-                print(f"\tConfidence: {int(result.confidence * 100)}%")
-                print(f"\tExtension: {result.extension}")
-                print(f"\tMime Type: {result.mime_type}")
-                print(f"\tByte Match: {result.byte_match}")
-                print(f"\tOffset: {result.offset}\n")
+            if args.verbose:
+                matches = magic_file(file)
+                print(f"Total Possible Matches: {len(matches)}")
+                for i, result in enumerate(matches):
+                    if i == 0:
+                        print("\n\tDeepscan Match" if result.confidence == 1.0 else "\n\tBest Match")
+                    else:
+                        print(f"\tAlternative Match #{i}")
+                    print(f"\tName: {result.name}")
+                    print(f"\tConfidence: {int(result.confidence * 100)}%")
+                    print(f"\tExtension: {result.extension}")
+                    print(f"\tMime Type: {result.mime_type}")
+                    print(f"\tByte Match: {result.byte_match}")
+                    print(f"\tOffset: {result.offset}\n")
 
 
 if __name__ == "__main__":  # pragma: no cover

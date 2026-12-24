@@ -1,6 +1,18 @@
 Changelog
 =========
 
+Version 2.3.1
+-------------
+
+- Adding a `maintainer-check` Claude Code skill for triaging new PRs, issues and comments, security reviewing outside PRs before their CI runs, and planning releases
+- Changing #175 `.f4b` extension lookups to return `audio/mp4` instead of `audio/x-m4b` (thanks to jju1s)
+- Changing the tests workflow to a read-only token, no persisted checkout credentials, and cancelling superseded runs
+- Changing ty to 1.4.0
+- Fixing #172 verbose command-line output for directory arguments so each file gets its own match details instead of crashing (thanks to fbirds5230)
+- Fixing #173 `magic_string()` accepts text as well as bytes, finding the same matches as `from_string()` (thanks to longint2)
+- Fixing #175 HEIF files with a `mif1` or `msf1` major brand, Adobe F4V/F4P/F4A/F4B, iTunes M4P and MPEG-DASH segments are no longer identified as Macintosh SNDR (thanks to jju1s)
+- Fixing #176 JSON files saved with a UTF-8 byte order mark are identified as `.json` instead of plain text (thanks to Arav-Bhandari)
+
 Version 2.3.0
 -------------
 
