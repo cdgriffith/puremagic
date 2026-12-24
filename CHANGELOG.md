@@ -8,6 +8,7 @@ Unreleased
 - Changing the tests workflow to a read-only token, no persisted checkout credentials, and cancelling superseded runs
 - Changing ty to 1.4.0
 - Fixing JSON files saved with a UTF-8 byte order mark are identified as `.json` instead of plain text
+- Fixing verbose command-line output for directory arguments so each file gets its own match details
 
 Version 2.3.0
 -------------
