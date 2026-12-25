@@ -55,7 +55,7 @@ jobs:
       run: uv run ty check
 
     - name: Test with pytest
-      run: uv run pytest --cov=puremagic test/
+      run: uv run pytest --cov=puremagic tests/
 
     - name: Check distribution log description
       shell: bash

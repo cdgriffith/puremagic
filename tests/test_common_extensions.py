@@ -6,7 +6,7 @@ from tempfile import NamedTemporaryFile
 import pytest
 
 import puremagic
-from test.common import (
+from tests.common import (
     ARCHIVE_DIR,
     AUDIO_DIR,
     IMAGE_DIR,

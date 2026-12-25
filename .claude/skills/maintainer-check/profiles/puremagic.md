@@ -45,7 +45,7 @@ those as "fixed on develop, waiting for release", not as needing work.
 
 - `^puremagic/magic_data\.json$`: the signature database, which every caller trusts. Check new
   entries for absurdly short or overly broad signatures that would misidentify common files.
-- `^test/resources/`: binary fixtures. Check that each is the format it claims and is small.
+- `^tests/resources/`: binary fixtures. Check that each is the format it claims and is small.
 - `^scripts/`: the signature import scripts.
 
 ## Standing hardening state (2026-12-16)

@@ -113,7 +113,7 @@ max_supported_python = "3.15"
 
 [tool.poe]
 executor.type = "uv"
-tasks.test = "pytest --cov=puremagic test/"
+tasks.test = "pytest --cov=puremagic tests/"
 tasks.lint = "ruff check --fix"
 tasks.format = "ruff format"
 tasks.typecheck = "ty check"

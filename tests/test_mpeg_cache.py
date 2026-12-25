@@ -2,7 +2,7 @@ import os
 import shutil
 
 import puremagic
-from test.common import AUDIO_DIR
+from tests.common import AUDIO_DIR
 
 
 def test_mp3_cache_invalidated_when_file_rewritten(tmp_path):
