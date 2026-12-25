@@ -5,7 +5,7 @@ from zipfile import ZipFile
 
 import puremagic
 from puremagic.scanners import json_scanner, python_scanner, sndhdr_scanner
-from test.common import AUDIO_DIR, IMAGE_DIR, OFFICE_DIR, SYSTEM_DIR, VIDEO_DIR
+from tests.common import AUDIO_DIR, IMAGE_DIR, OFFICE_DIR, SYSTEM_DIR, VIDEO_DIR
 
 sample_text = b"""Lorem ipsum dolor sit amet, consectetur adipiscing elit,{ending}
 sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.{ending}
@@ -16,9 +16,9 @@ Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deseru
 """
 
 
-def test_text_scanner():
+def test_text_scanner(tmp_path):
     # Test the text scanner with a sample text file
-    lr_file = OFFICE_DIR / "text_lf.txt"
+    lr_file = tmp_path / "text_lf.txt"
     lr_file.write_bytes(sample_text.replace(b"\n", b"").replace(b"{ending}", b"\n"))
     results = puremagic.magic_file(lr_file)
     assert results[0].extension == ".txt"
@@ -26,7 +26,7 @@ def test_text_scanner():
     assert results[0].mime_type == "text/plain"
     assert results[0].confidence == 0.9
 
-    crlf_file = OFFICE_DIR / "text_crlf.txt"
+    crlf_file = tmp_path / "text_crlf.txt"
     crlf_file.write_bytes(sample_text.replace(b"\n", b"").replace(b"{ending}", b"\r\n"))
     results = puremagic.magic_file(crlf_file)
     assert results[0].extension == ".txt"
@@ -34,7 +34,7 @@ def test_text_scanner():
     assert results[0].mime_type == "text/plain"
     assert results[0].confidence == 0.9
 
-    cr_file = OFFICE_DIR / "text_cr.txt"
+    cr_file = tmp_path / "text_cr.txt"
     cr_file.write_bytes(sample_text.replace(b"\n", b"").replace(b"{ending}", b"\r"))
     results = puremagic.magic_file(cr_file)
     assert results[0].name == "ascii text, with CR line terminators"
