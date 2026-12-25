@@ -903,3 +903,11 @@ def test_cfbf_main_empty_dir_data():
         assert result is None
     finally:
         tiny_file.unlink()
+
+
+def test_text_scanner_large_utf8_file(tmp_path):
+    # The sample read by the scanner ends in the middle of a two byte character.
+    big_file = tmp_path / "big.txt"
+    big_file.write_bytes(b"a" + "é".encode() * 600_000)
+    results = puremagic.magic_file(big_file)
+    assert results[0].name == "utf-8 text"
