@@ -903,3 +903,11 @@ def test_cfbf_main_empty_dir_data():
         assert result is None
     finally:
         tiny_file.unlink()
+
+
+def test_python_scanner_with_utf8_bom(tmp_path):
+    script = tmp_path / "script.py"
+    script.write_bytes(b"\xef\xbb\xbfimport os\n\n\ndef main():\n    return os.getcwd()\n")
+    match = python_scanner.main(script, b"", b"")
+    assert match is not None
+    assert match.extension == ".py"

@@ -45,7 +45,7 @@ def main(file_path: os.PathLike | str, _, __) -> Match | None:
         return None
 
     try:
-        with open(file_path, "r", encoding="utf-8") as file:
+        with open(file_path, "r", encoding="utf-8-sig") as file:
             content = file.read()
 
         tree = ast.parse(content)
