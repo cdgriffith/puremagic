@@ -716,6 +716,32 @@
     ],
     "ffff": [
         ["544147", -128, ".mp1", "audio/mpeg", "MPEG-1 Audio Layer I (MP1) file"]
+    ],
+    "cafebabe": [
+      ["00000001", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["00000002", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["00000003", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["00000004", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["00000005", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["00000006", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["00000007", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["00000008", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["00000009", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["0000000a", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["0000000b", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["0000000c", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["0000000d", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["0000000e", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["0000000f", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["00000010", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["00000011", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["00000012", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["00000013", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["00000014", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["00000015", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["00000016", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["00000017", 4, "", "application/x-mach-binary", "Mach-O universal binary"],
+      ["00000018", 4, "", "application/x-mach-binary", "Mach-O universal binary"]
     ]
   }, 
   "footers": [
@@ -2113,6 +2139,7 @@
     ["feedface", 0, "", "", "OS X ABI Mach-O binary (32-bit)"],
     ["cffaedfe", 0, "", "", "OS X ABI Mach-O binary (64-bit reverse)"],
     ["feedfacf", 0, "", "", "OS X ABI Mach-O binary (64-bit)"],
+    ["cafebabf", 0, "", "application/x-mach-binary", "Mach-O universal binary (64-bit)"],
     ["7c4bc374e1c853a479b9011dfc4fdd13", 0, ".csd", "", "Huskygram Poem or Singer embroidery"],
     ["49495500", 0, ".raw", "application/octet-stream", "Raw Image File"],
     ["49495500", 0, ".rw2", "application/octet-stream", "Raw Image File"],
