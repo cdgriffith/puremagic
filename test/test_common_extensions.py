@@ -460,3 +460,22 @@ def test_magic_string_text_matches_bytes(text):
     assert matches
     assert matches == puremagic.magic_string(text.encode("utf-8"))
     assert matches[0].extension == puremagic.from_string(text)
+
+
+@pytest.mark.parametrize("nfat_arch", [1, 2, 3, 24])
+def test_macho_universal_binary(nfat_arch):
+    for magic in (b"\xca\xfe\xba\xbe", b"\xca\xfe\xba\xbf"):
+        header = magic + nfat_arch.to_bytes(4, "big")
+        assert puremagic.from_string(header, mime=True) == "application/x-mach-binary"
+        assert puremagic.from_string(header) == ""
+        assert puremagic.magic_string(header)[0].mime_type == "application/x-mach-binary"
+
+
+@pytest.mark.parametrize(
+    ("minor", "major"),
+    [(0, 45), (0, 52), (0, 65), (0, 69), (0xFFFF, 65), (0xFFFF, 69)],
+)
+def test_java_class_not_confused_with_macho(minor, major):
+    header = b"\xca\xfe\xba\xbe" + minor.to_bytes(2, "big") + major.to_bytes(2, "big")
+    assert puremagic.from_string(header) == ".class"
+    assert puremagic.from_string(header, mime=True) == "application/java"
