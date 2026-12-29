@@ -16,6 +16,9 @@ EMAIL_HEADERS = re.compile(
     rb"|Authentication-Results|Received-SPF|X-Original-To)\s*:",
     re.IGNORECASE | re.MULTILINE,
 )
+# What an email can start with: a header field, or the "From " line that mailbox files put before it
+EMAIL_START = re.compile(rb"\s*(?:>?From |[A-Za-z0-9_.-]+[ \t]*:)")
+BLANK_LINE = re.compile(rb"\r?\n\r?\n")
 
 
 def decode_any(unicode: bytes) -> tuple[str, str]:
@@ -157,10 +160,13 @@ def file_ending_match(extension, text, mime, file_path):
 
 def eml_check(head: bytes) -> Match | None:
     """Check if raw bytes look like an RFC 2822 email message."""
-    matches = EMAIL_HEADERS.findall(head)
-    if len(matches) < 2:
+    head = head.removeprefix(b"\xef\xbb\xbf")
+    start = EMAIL_START.match(head)
+    if not start:
         return None
-    if b"\r\n\r\n" not in head and b"\n\n" not in head:
+    # The first blank line ends the headers, so similar lines further down are just text
+    end = BLANK_LINE.search(head, start.end())
+    if not end or len(EMAIL_HEADERS.findall(head[: end.start()])) < 2:
         return None
     return Match(".eml", "RFC 2822 Email Message", "message/rfc822", confidence=1.0)
 
