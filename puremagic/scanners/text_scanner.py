@@ -116,14 +116,23 @@ def csv_check(file_path, text) -> Match | None:
     # Only the delimiter, quote character and spacing come from the Sniffer; quotes are always
     # escaped by doubling (RFC 4180), because Python < 3.14 often fails to detect doublequote.
     try:
-        rows = csv.reader(
-            lines,
-            delimiter=best_delimiter,
-            quotechar=(dialect.quotechar if dialect else None) or '"',
-            doublequote=True,
-            skipinitialspace=dialect.skipinitialspace if dialect else False,
+        rows = list(
+            csv.reader(
+                lines,
+                delimiter=best_delimiter,
+                quotechar=(dialect.quotechar if dialect else None) or '"',
+                doublequote=True,
+                skipinitialspace=dialect.skipinitialspace if dialect else False,
+            )
         )
         delimiter_counts = [len(row) - 1 for row in rows]
+        # A single semicolon at the end of every line is how code looks, not a second, empty column
+        if (
+            best_delimiter == ";"
+            and not str(file_path).lower().endswith(".csv")
+            and all(len(row) == 2 and not row[1].strip() for row in rows)
+        ):
+            return None
     except csv.Error:
         # Preserve the heuristic for samples exceeding the CSV parser's field limit.
         delimiter_counts = [line.count(best_delimiter) for line in lines]

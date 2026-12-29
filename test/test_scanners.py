@@ -903,3 +903,52 @@ def test_cfbf_main_empty_dir_data():
         assert result is None
     finally:
         tiny_file.unlink()
+
+
+def test_import_statement_in_other_languages(tmp_path):
+    """An `import` at the start only means Python when the rest of the file can be Python."""
+    others = {
+        "main.ts": 'import { createApp } from "vue";\nimport App from "./App.vue";\n\ncreateApp(App).mount("#app");\n',
+        "index.mjs": "import x from './x.mjs';\n",
+        "no_extension": 'import x from "./x.mjs";\n\nexport default x;\n',
+        "Main.java": "import java.util.List;\n\npublic class Main {\n    List<String> names;\n}\n",
+    }
+    for name, content in others.items():
+        file = tmp_path / name
+        file.write_text(content)
+        assert puremagic.magic_file(file)[0].extension == ".txt", name
+        assert puremagic.from_file(file, mime=True) == "text/plain", name
+
+
+def test_code_with_a_semicolon_at_the_end_of_every_line_is_not_csv(tmp_path):
+    code = b"package Example;\n\nuse strict;\nuse warnings;\n\n1;\n"
+    file = tmp_path / "Example.pm"
+    file.write_bytes(code)
+    assert puremagic.magic_file(file)[0].extension == ".txt"
+
+    # the extension still decides
+    named_csv = tmp_path / "example.csv"
+    named_csv.write_bytes(b"one;\ntwo;\nthree;\n")
+    assert puremagic.magic_file(named_csv)[0].extension == ".csv"
+
+    # other delimiters are not used that way
+    commas = tmp_path / "commas"
+    commas.write_bytes(b"one,\ntwo,\nthree,\n")
+    assert puremagic.magic_file(commas)[0].extension == ".csv"
+
+    # empty values at the end of a line are fine when there are more columns
+    empty_column = tmp_path / "empty_column"
+    empty_column.write_bytes(b"a;b;\n1;2;\n3;4;\n")
+    assert puremagic.magic_file(empty_column)[0].extension == ".csv"
+
+
+def test_import_statement_in_python(tmp_path):
+    script = tmp_path / "script"
+    # too short for the Python scanner without the .py extension
+    script.write_text("import os\n\nprint(os.name)\n")
+    assert puremagic.magic_file(script)[0].extension == ".py"
+
+    # a syntax error does not outweigh the extension
+    broken = tmp_path / "broken.py"
+    broken.write_text("import os\n\nprint(os.name\n")
+    assert puremagic.magic_file(broken)[0].extension == ".py"
