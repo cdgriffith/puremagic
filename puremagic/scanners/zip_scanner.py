@@ -296,6 +296,9 @@ def cbz_check(internal_files: list[str], extension: str) -> Match | None:
         return None
     image_extensions = (".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".tif")
     for file in internal_files:
+        # Folder entries and ComicRack's metadata file are normal parts of a CBZ
+        if file.endswith("/") or file.lower() == "comicinfo.xml":
+            continue
         if not file.lower().endswith(image_extensions):
             return None
     return Match(".cbz", "Comic Book Archive", "application/vnd.comicbook+zip")

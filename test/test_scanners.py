@@ -903,3 +903,15 @@ def test_cfbf_main_empty_dir_data():
         assert result is None
     finally:
         tiny_file.unlink()
+
+
+def test_cbz_with_folder_and_comicinfo():
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "comic.cbz"
+        with ZipFile(path, "w") as zf:
+            zf.writestr("Issue 1/", b"")
+            zf.writestr("Issue 1/001.jpg", b"\xff\xd8\xff\xe0")
+            zf.writestr("ComicInfo.xml", b"<ComicInfo/>")
+        result = puremagic.magic_file(path)[0]
+        assert result.extension == ".cbz"
+        assert result.mime_type == "application/vnd.comicbook+zip"
