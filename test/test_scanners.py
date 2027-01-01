@@ -998,3 +998,11 @@ def test_python_scanner_with_utf8_bom(tmp_path):
     match = python_scanner.main(script, b"", b"")
     assert match is not None
     assert match.extension == ".py"
+
+
+def test_text_scanner_large_utf8_file(tmp_path):
+    # The sample read by the scanner ends in the middle of a two byte character.
+    big_file = tmp_path / "big.txt"
+    big_file.write_bytes(b"a" + "é".encode() * 600_000)
+    results = puremagic.magic_file(big_file)
+    assert results[0].name == "utf-8 text"

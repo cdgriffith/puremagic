@@ -1,3 +1,4 @@
+import codecs
 import csv
 import os
 import re
@@ -21,7 +22,10 @@ EMAIL_START = re.compile(rb"\s*(?:>?From |[A-Za-z0-9_.-]+[ \t]*:)")
 BLANK_LINE = re.compile(rb"\r?\n\r?\n")
 
 
-def decode_any(unicode: bytes) -> tuple[str, str]:
+SAMPLE_SIZE = 1_000_000
+
+
+def decode_any(unicode: bytes, truncated: bool = False) -> tuple[str, str]:
     if unicode[:2] == b"\xff\xfe":
         try:
             return unicode.decode("utf-16-le").lstrip("\ufeff"), "utf-16-le"
@@ -38,7 +42,9 @@ def decode_any(unicode: bytes) -> tuple[str, str]:
         pass
     for encoding in ("utf-8", "cp1252"):
         try:
-            return unicode.decode(encoding), encoding
+            # A truncated sample may end part way through a character, which is not an error.
+            decoder = codecs.getincrementaldecoder(encoding)()
+            return decoder.decode(unicode, final=not truncated), encoding
         except UnicodeDecodeError:
             pass
     raise TypeError("No encoding found")
@@ -223,7 +229,7 @@ def dynamic_checks(text, file_path) -> Match | None:
 
 def main(file_path: os.PathLike | str, _, __) -> Match | None:
     with open(file_path, "rb") as file:
-        head = file.read(1_000_000)
+        head = file.read(SAMPLE_SIZE)
 
     if len(head) < 8:
         return Match("", "very short file", "application/octet-stream", confidence=0.5)
@@ -233,7 +239,7 @@ def main(file_path: os.PathLike | str, _, __) -> Match | None:
         return Match("", "data", "application/octet-stream", confidence=0.5)
 
     try:
-        text, encoding = decode_any(head)
+        text, encoding = decode_any(head, truncated=len(head) == SAMPLE_SIZE)
     except TypeError:
         return Match("", "data", "application/octet-stream", confidence=0.5)
 
