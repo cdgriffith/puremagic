@@ -4,5 +4,5 @@ include puremagic/scanners/*.py
 include LICENSE
 include AUTHORS.rst
 include CHANGELOG.md
-graft test
+graft tests
 global-exclude *.py[cod]

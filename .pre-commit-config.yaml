@@ -10,7 +10,7 @@ repos:
     # git checks
     - id: check-merge-conflict
     - id: check-added-large-files
-      exclude: ^test/resources/.+
+      exclude: ^tests/resources/.+
     - id: detect-private-key
     - id: check-case-conflict
     # Python checks
@@ -21,17 +21,17 @@ repos:
     # General quality checks
     - id: mixed-line-ending
       args: [--fix=lf]
-      exclude: ^test/resources/
+      exclude: ^tests/resources/
     - id: trailing-whitespace
       args: [--markdown-linebreak-ext=md]
       exclude: |
             (?x)^(
-                ^test/resources/.+|
+                ^tests/resources/.+|
                 ^puremagic/magic_data.json
             )$
     - id: check-executables-have-shebangs
     - id: end-of-file-fixer
-      exclude: ^test/resources/.+
+      exclude: ^tests/resources/.+
 
 -   repo: https://github.com/astral-sh/ruff-pre-commit
     # Ruff version.
@@ -59,7 +59,7 @@ repos:
         args: [--ignore-words-list, "addin,caf,tye,wors"]
         exclude: |
             (?x)^(
-                test/resources/|
+                tests/resources/|
                 .*\.json$
             )
 

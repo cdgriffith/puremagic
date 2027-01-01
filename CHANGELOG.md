@@ -1,6 +1,12 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+- Changing the text scanner test to write its sample files to a temporary directory instead of over tracked fixtures
+- Fixing #179 tests failing to import with pytest's `--import-mode=append` by renaming the `test` directory to `tests`, so it no longer clashes with Python's own `test` package (thanks to Marcel Telka)
+
 Version 2.3.1
 -------------
 
