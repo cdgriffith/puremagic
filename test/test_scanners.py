@@ -3,8 +3,10 @@ import tempfile
 from pathlib import Path
 from zipfile import ZipFile
 
+import pytest
+
 import puremagic
-from puremagic.scanners import json_scanner, python_scanner, sndhdr_scanner
+from puremagic.scanners import json_scanner, python_scanner, sndhdr_scanner, text_scanner
 from test.common import AUDIO_DIR, IMAGE_DIR, OFFICE_DIR, SYSTEM_DIR, VIDEO_DIR
 
 sample_text = b"""Lorem ipsum dolor sit amet, consectetur adipiscing elit,{ending}
@@ -107,6 +109,42 @@ def test_eml_scanner():
     assert results[0].name == "RFC 2822 Email Message"
     assert results[0].mime_type == "message/rfc822"
     assert results[0].confidence == 1.0
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        b"From: a@example.com\nSubject: Hi\n\nHello\n",
+        b"From: a@example.com\r\nSubject: Hi\r\n\r\nHello\r\n",
+        b"X-Custom: 1\nReceived: by example.com;\n\tMon, 1 Jan 2024\nTo: b@example.com\n\nHello\n",
+        b"From a@example.com Mon Jan  1 00:00:00 2024\nFrom: a@example.com\nTo: b@example.com\n\nHello\n",
+        b"\r\nFrom: a@example.com\r\nTo: b@example.com\r\n\r\nHello\r\n",
+        b"\xef\xbb\xbfFrom: a@example.com\nTo: b@example.com\n\nHello\n",
+    ],
+    ids=["lf", "crlf", "folded", "mbox", "leading blank line", "bom"],
+)
+def test_eml_check_header_block(content):
+    result = text_scanner.eml_check(content)
+    assert result
+    assert result.extension == ".eml"
+
+
+def test_eml_check_ignores_headers_in_body(tmp_path):
+    """Lines that look like email headers only count at the start of the file."""
+    script = tmp_path / "send.py"
+    script.write_bytes(
+        b'import smtplib\n\nmessage = """\\\nFrom: a@example.com\nTo: b@example.com\nSubject: Hi\n\nHello\n"""\n\n'
+        b'smtplib.SMTP("localhost").sendmail("a@example.com", "b@example.com", message)\n'
+    )
+    assert puremagic.magic_file(script)[0].extension == ".py"
+
+    readme = tmp_path / "README.md"
+    readme.write_bytes(b"# Mail\n\nEvery message has these lines:\n\nFrom: the sender\nSubject: the title\n")
+    assert puremagic.magic_file(readme)[0].extension == ".txt"
+
+    # in the first paragraph, but after a line that is not a header
+    first_paragraph = b'message = """\nFrom: a@example.com\nTo: b@example.com\nSubject: Hi\n\nHello"""\n'
+    assert text_scanner.eml_check(first_paragraph) is None
 
 
 def test_jpg_without_extension():
@@ -903,6 +941,71 @@ def test_cfbf_main_empty_dir_data():
         assert result is None
     finally:
         tiny_file.unlink()
+
+
+def test_import_statement_in_other_languages(tmp_path):
+    """An `import` at the start only means Python when the rest of the file can be Python."""
+    others = {
+        "main.ts": 'import { createApp } from "vue";\nimport App from "./App.vue";\n\ncreateApp(App).mount("#app");\n',
+        "index.mjs": "import x from './x.mjs';\n",
+        "no_extension": 'import x from "./x.mjs";\n\nexport default x;\n',
+        "Main.java": "import java.util.List;\n\npublic class Main {\n    List<String> names;\n}\n",
+    }
+    for name, content in others.items():
+        file = tmp_path / name
+        file.write_text(content)
+        assert puremagic.magic_file(file)[0].extension == ".txt", name
+        assert puremagic.from_file(file, mime=True) == "text/plain", name
+
+
+def test_code_with_a_semicolon_at_the_end_of_every_line_is_not_csv(tmp_path):
+    code = b"package Example;\n\nuse strict;\nuse warnings;\n\n1;\n"
+    file = tmp_path / "Example.pm"
+    file.write_bytes(code)
+    assert puremagic.magic_file(file)[0].extension == ".txt"
+
+    # the extension still decides
+    named_csv = tmp_path / "example.csv"
+    named_csv.write_bytes(b"one;\ntwo;\nthree;\n")
+    assert puremagic.magic_file(named_csv)[0].extension == ".csv"
+
+    # other delimiters are not used that way
+    commas = tmp_path / "commas"
+    commas.write_bytes(b"one,\ntwo,\nthree,\n")
+    assert puremagic.magic_file(commas)[0].extension == ".csv"
+
+    # empty values at the end of a line are fine when there are more columns
+    empty_column = tmp_path / "empty_column"
+    empty_column.write_bytes(b"a;b;\n1;2;\n3;4;\n")
+    assert puremagic.magic_file(empty_column)[0].extension == ".csv"
+
+
+def test_import_statement_in_python(tmp_path):
+    script = tmp_path / "script"
+    # too short for the Python scanner without the .py extension
+    script.write_text("import os\n\nprint(os.name)\n")
+    assert puremagic.magic_file(script)[0].extension == ".py"
+
+    # a syntax error does not outweigh the extension
+    broken = tmp_path / "broken.py"
+    broken.write_text("import os\n\nprint(os.name\n")
+    assert puremagic.magic_file(broken)[0].extension == ".py"
+
+
+def test_python_scanner_with_utf8_bom(tmp_path):
+    script = tmp_path / "script.py"
+    script.write_bytes(b"\xef\xbb\xbfimport os\n\n\ndef main():\n    return os.getcwd()\n")
+    match = python_scanner.main(script, b"", b"")
+    assert match is not None
+    assert match.extension == ".py"
+
+
+def test_text_scanner_large_utf8_file(tmp_path):
+    # The sample read by the scanner ends in the middle of a two byte character.
+    big_file = tmp_path / "big.txt"
+    big_file.write_bytes(b"a" + "é".encode() * 600_000)
+    results = puremagic.magic_file(big_file)
+    assert results[0].name == "utf-8 text"
 
 
 def test_cbz_with_folder_and_comicinfo():

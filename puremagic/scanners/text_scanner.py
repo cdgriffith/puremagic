@@ -1,3 +1,4 @@
+import codecs
 import csv
 import os
 import re
@@ -16,9 +17,15 @@ EMAIL_HEADERS = re.compile(
     rb"|Authentication-Results|Received-SPF|X-Original-To)\s*:",
     re.IGNORECASE | re.MULTILINE,
 )
+# What an email can start with: a header field, or the "From " line that mailbox files put before it
+EMAIL_START = re.compile(rb"\s*(?:>?From |[A-Za-z0-9_.-]+[ \t]*:)")
+BLANK_LINE = re.compile(rb"\r?\n\r?\n")
 
 
-def decode_any(unicode: bytes) -> tuple[str, str]:
+SAMPLE_SIZE = 1_000_000
+
+
+def decode_any(unicode: bytes, truncated: bool = False) -> tuple[str, str]:
     if unicode[:2] == b"\xff\xfe":
         try:
             return unicode.decode("utf-16-le").lstrip("\ufeff"), "utf-16-le"
@@ -35,7 +42,9 @@ def decode_any(unicode: bytes) -> tuple[str, str]:
         pass
     for encoding in ("utf-8", "cp1252"):
         try:
-            return unicode.decode(encoding), encoding
+            # A truncated sample may end part way through a character, which is not an error.
+            decoder = codecs.getincrementaldecoder(encoding)()
+            return decoder.decode(unicode, final=not truncated), encoding
         except UnicodeDecodeError:
             pass
     raise TypeError("No encoding found")
@@ -116,14 +125,23 @@ def csv_check(file_path, text) -> Match | None:
     # Only the delimiter, quote character and spacing come from the Sniffer; quotes are always
     # escaped by doubling (RFC 4180), because Python < 3.14 often fails to detect doublequote.
     try:
-        rows = csv.reader(
-            lines,
-            delimiter=best_delimiter,
-            quotechar=(dialect.quotechar if dialect else None) or '"',
-            doublequote=True,
-            skipinitialspace=dialect.skipinitialspace if dialect else False,
+        rows = list(
+            csv.reader(
+                lines,
+                delimiter=best_delimiter,
+                quotechar=(dialect.quotechar if dialect else None) or '"',
+                doublequote=True,
+                skipinitialspace=dialect.skipinitialspace if dialect else False,
+            )
         )
         delimiter_counts = [len(row) - 1 for row in rows]
+        # A single semicolon at the end of every line is how code looks, not a second, empty column
+        if (
+            best_delimiter == ";"
+            and not str(file_path).lower().endswith(".csv")
+            and all(len(row) == 2 and not row[1].strip() for row in rows)
+        ):
+            return None
     except csv.Error:
         # Preserve the heuristic for samples exceeding the CSV parser's field limit.
         delimiter_counts = [line.count(best_delimiter) for line in lines]
@@ -157,10 +175,13 @@ def file_ending_match(extension, text, mime, file_path):
 
 def eml_check(head: bytes) -> Match | None:
     """Check if raw bytes look like an RFC 2822 email message."""
-    matches = EMAIL_HEADERS.findall(head)
-    if len(matches) < 2:
+    head = head.removeprefix(b"\xef\xbb\xbf")
+    start = EMAIL_START.match(head)
+    if not start:
         return None
-    if b"\r\n\r\n" not in head and b"\n\n" not in head:
+    # The first blank line ends the headers, so similar lines further down are just text
+    end = BLANK_LINE.search(head, start.end())
+    if not end or len(EMAIL_HEADERS.findall(head[: end.start()])) < 2:
         return None
     return Match(".eml", "RFC 2822 Email Message", "message/rfc822", confidence=1.0)
 
@@ -208,7 +229,7 @@ def dynamic_checks(text, file_path) -> Match | None:
 
 def main(file_path: os.PathLike | str, _, __) -> Match | None:
     with open(file_path, "rb") as file:
-        head = file.read(1_000_000)
+        head = file.read(SAMPLE_SIZE)
 
     if len(head) < 8:
         return Match("", "very short file", "application/octet-stream", confidence=0.5)
@@ -218,7 +239,7 @@ def main(file_path: os.PathLike | str, _, __) -> Match | None:
         return Match("", "data", "application/octet-stream", confidence=0.5)
 
     try:
-        text, encoding = decode_any(head)
+        text, encoding = decode_any(head, truncated=len(head) == SAMPLE_SIZE)
     except TypeError:
         return Match("", "data", "application/octet-stream", confidence=0.5)
 
