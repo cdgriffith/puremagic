@@ -990,3 +990,11 @@ def test_import_statement_in_python(tmp_path):
     broken = tmp_path / "broken.py"
     broken.write_text("import os\n\nprint(os.name\n")
     assert puremagic.magic_file(broken)[0].extension == ".py"
+
+
+def test_python_scanner_with_utf8_bom(tmp_path):
+    script = tmp_path / "script.py"
+    script.write_bytes(b"\xef\xbb\xbfimport os\n\n\ndef main():\n    return os.getcwd()\n")
+    match = python_scanner.main(script, b"", b"")
+    assert match is not None
+    assert match.extension == ".py"
