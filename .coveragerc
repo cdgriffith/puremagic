@@ -2,7 +2,7 @@
 omit =
     */python?.?/*
     */site-packages/*
-    */test/*
+    */tests/*
     */pypy/*
     */venv/*
     */.*/*

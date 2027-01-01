@@ -67,7 +67,7 @@ will give you every possible result it finds, as well as the confidence.
 
         import puremagic
 
-        filename = "test/resources/images/test.gif"
+        filename = "tests/resources/images/test.gif"
 
         ext = puremagic.from_file(filename)
         # '.gif'
@@ -94,7 +94,7 @@ If you already have a file open, or raw byte string, you could also use:
 
 .. code:: python
 
-        with open(r"test\resources\video\test.mp4", "rb") as file:
+        with open(r"tests\resources\video\test.mp4", "rb") as file:
             print(puremagic.magic_stream(file))
 
         # [PureMagicWithConfidence(byte_match=b'ftypisom', offset=4, extension='.mp4', mime_type='video/mp4', name='MPEG-4 video', confidence=0.8),
@@ -170,12 +170,12 @@ Directories can be passed as arguments; all files within will be scanned.
 
 .. code:: bash
 
-        $ python -m puremagic test/resources/images/test.gif
-        'test/resources/images/test.gif' : .gif
+        $ python -m puremagic tests/resources/images/test.gif
+        'tests/resources/images/test.gif' : .gif
 
-        $ python -m puremagic -m test/resources/images/test.gif test/resources/audio/test.mp3
-        'test/resources/images/test.gif' : image/gif
-        'test/resources/audio/test.mp3' : audio/mpeg
+        $ python -m puremagic -m tests/resources/images/test.gif tests/resources/audio/test.mp3
+        'tests/resources/images/test.gif' : image/gif
+        'tests/resources/audio/test.mp3' : audio/mpeg
 
 Upgrading from 1.x
 -------------------

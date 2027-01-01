@@ -39,7 +39,7 @@ if os.getenv("PUREMAGIC_DEEPSCAN") != "0":
     )
 
 __author__ = "Chris Griffith"
-__version__ = "2.3.1"
+__version__ = "2.3.2"
 __all__ = [
     "PureError",
     "PureMagic",
@@ -564,6 +564,15 @@ def run_deep_scan(
     foot: bytes | None = None,
     raise_on_none: bool = True,
 ):
+    # JavaScript, TypeScript, Java and other languages have files that start with "import " too
+    if (
+        matches
+        and matches[0].byte_match == python_scanner.match_bytes
+        and ext_from_filename(filename) != matches[0].extension
+        and python_scanner.is_not_python(filename)
+    ):
+        matches = [match for match in matches if match.byte_match != python_scanner.match_bytes]
+
     if not matches or matches[0].byte_match == b"":
         try:
             result = single_deep_scan(None, filename, head, foot)

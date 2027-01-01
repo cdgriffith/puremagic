@@ -1,6 +1,20 @@
 Changelog
 =========
 
+Version 2.3.2
+-------------
+
+- Adding #184 Sonos speaker firmware (`.upd`) and root certificate bundle (`.rcb`) signatures (thanks to ReverseTelnet)
+- Changing the text scanner test to write its sample files to a temporary directory instead of over tracked fixtures
+- Fixing #179 tests failing to import with pytest's `--import-mode=append` by renaming the `test` directory to `tests`, so it no longer clashes with Python's own `test` package (thanks to Marcel Telka)
+- Fixing #181 Python files saved with a UTF-8 byte order mark are identified as Python instead of plain text (thanks to Saiyam Verma)
+- Fixing #182 large UTF-8 text files are no longer reported as cp1252 when the scanned sample ends part way through a character (thanks to Saiyam Verma)
+- Fixing #183 Mach-O universal binaries are no longer identified as Java bytecode (thanks to Simon)
+- Fixing #185 Office, Outlook, Visio, Publisher and MSI files are identified when their identifying streams are past the first directory sector (thanks to jju1s)
+- Fixing #186 scripts and text files that contain email header lines are no longer identified as `.eml` (thanks to leoschifrin)
+- Fixing #187 JavaScript, TypeScript, Java and other files that start with `import` but are not valid Python are no longer identified as Python, and code with a semicolon at the end of every line is no longer identified as CSV (thanks to leoschifrin)
+- Fixing #188 `.cbz` comic archives that contain folders or `ComicInfo.xml` are no longer identified as plain `.zip` (thanks to ARBAB RIFFAT SHAHNAWAZ)
+
 Version 2.3.1
 -------------
 
