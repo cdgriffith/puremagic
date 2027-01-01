@@ -3,6 +3,8 @@ import os
 
 from puremagic.scanners.helpers import Match
 
+match_bytes = b"import "
+
 # AST node types that are strong indicators of real Python code
 _PYTHON_NODE_TYPES = (
     ast.Import,
@@ -37,6 +39,20 @@ def _has_python_constructs(tree: ast.Module, threshold: int = 4) -> bool:
     return False
 
 
+def is_not_python(file_path: os.PathLike | str) -> bool:
+    """Check whether a file can't be Python code, because it doesn't parse."""
+    try:
+        if os.path.getsize(file_path) > 1_000_000:
+            return False
+        with open(file_path, "rb") as file:
+            ast.parse(file.read())
+    except (SyntaxError, ValueError):
+        return True
+    except (OSError, RecursionError, MemoryError):
+        return False
+    return False
+
+
 def main(file_path: os.PathLike | str, _, __) -> Match | None:
     file_size = os.path.getsize(file_path)
     if file_size > 1_000_000:
@@ -45,7 +61,7 @@ def main(file_path: os.PathLike | str, _, __) -> Match | None:
         return None
 
     try:
-        with open(file_path, "r", encoding="utf-8") as file:
+        with open(file_path, "r", encoding="utf-8-sig") as file:
             content = file.read()
 
         tree = ast.parse(content)
