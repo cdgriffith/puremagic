@@ -3,8 +3,10 @@ import tempfile
 from pathlib import Path
 from zipfile import ZipFile
 
+import pytest
+
 import puremagic
-from puremagic.scanners import json_scanner, python_scanner, sndhdr_scanner
+from puremagic.scanners import json_scanner, python_scanner, sndhdr_scanner, text_scanner
 from test.common import AUDIO_DIR, IMAGE_DIR, OFFICE_DIR, SYSTEM_DIR, VIDEO_DIR
 
 sample_text = b"""Lorem ipsum dolor sit amet, consectetur adipiscing elit,{ending}
@@ -107,6 +109,42 @@ def test_eml_scanner():
     assert results[0].name == "RFC 2822 Email Message"
     assert results[0].mime_type == "message/rfc822"
     assert results[0].confidence == 1.0
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        b"From: a@example.com\nSubject: Hi\n\nHello\n",
+        b"From: a@example.com\r\nSubject: Hi\r\n\r\nHello\r\n",
+        b"X-Custom: 1\nReceived: by example.com;\n\tMon, 1 Jan 2024\nTo: b@example.com\n\nHello\n",
+        b"From a@example.com Mon Jan  1 00:00:00 2024\nFrom: a@example.com\nTo: b@example.com\n\nHello\n",
+        b"\r\nFrom: a@example.com\r\nTo: b@example.com\r\n\r\nHello\r\n",
+        b"\xef\xbb\xbfFrom: a@example.com\nTo: b@example.com\n\nHello\n",
+    ],
+    ids=["lf", "crlf", "folded", "mbox", "leading blank line", "bom"],
+)
+def test_eml_check_header_block(content):
+    result = text_scanner.eml_check(content)
+    assert result
+    assert result.extension == ".eml"
+
+
+def test_eml_check_ignores_headers_in_body(tmp_path):
+    """Lines that look like email headers only count at the start of the file."""
+    script = tmp_path / "send.py"
+    script.write_bytes(
+        b'import smtplib\n\nmessage = """\\\nFrom: a@example.com\nTo: b@example.com\nSubject: Hi\n\nHello\n"""\n\n'
+        b'smtplib.SMTP("localhost").sendmail("a@example.com", "b@example.com", message)\n'
+    )
+    assert puremagic.magic_file(script)[0].extension == ".py"
+
+    readme = tmp_path / "README.md"
+    readme.write_bytes(b"# Mail\n\nEvery message has these lines:\n\nFrom: the sender\nSubject: the title\n")
+    assert puremagic.magic_file(readme)[0].extension == ".txt"
+
+    # in the first paragraph, but after a line that is not a header
+    first_paragraph = b'message = """\nFrom: a@example.com\nTo: b@example.com\nSubject: Hi\n\nHello"""\n'
+    assert text_scanner.eml_check(first_paragraph) is None
 
 
 def test_jpg_without_extension():
