@@ -1006,3 +1006,15 @@ def test_text_scanner_large_utf8_file(tmp_path):
     big_file.write_bytes(b"a" + "é".encode() * 600_000)
     results = puremagic.magic_file(big_file)
     assert results[0].name == "utf-8 text"
+
+
+def test_cbz_with_folder_and_comicinfo():
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "comic.cbz"
+        with ZipFile(path, "w") as zf:
+            zf.writestr("Issue 1/", b"")
+            zf.writestr("Issue 1/001.jpg", b"\xff\xd8\xff\xe0")
+            zf.writestr("ComicInfo.xml", b"<ComicInfo/>")
+        result = puremagic.magic_file(path)[0]
+        assert result.extension == ".cbz"
+        assert result.mime_type == "application/vnd.comicbook+zip"
